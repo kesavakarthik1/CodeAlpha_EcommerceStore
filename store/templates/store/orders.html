@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Orders — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <div class="page-header">
+    <h1 class="page-title">My Orders</h1>
+    <p class="page-subtitle">Your complete order history</p>
+  </div>
+
+  {% if orders %}
+  <div class="orders-list">
+    {% for order in orders %}
+    <article class="order-card">
+      <div class="order-card-header">
+        <div class="order-card-id">
+          <span class="order-label">Order</span>
+          <span class="order-number">#{{ order.pk }}</span>
+        </div>
+        <span class="order-status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+        <div class="order-card-date">
+          <span class="order-label">Placed on</span>
+          <span class="order-date">{{ order.created_at|date:"M j, Y" }}</span>
+        </div>
+        <div class="order-card-total">
+          <span class="order-label">Total</span>
+          <span class="order-amount">${{ order.total_amount }}</span>
+        </div>
+      </div>
+
+      <div class="order-card-items">
+        {% for item in order.items.all %}
+        <div class="order-mini-item">
+          <span class="order-mini-name">{{ item.product_name }}</span>
+          <span class="order-mini-qty">× {{ item.quantity }}</span>
+          <span class="order-mini-price">${{ item.price }}</span>
+          <span class="order-mini-subtotal">${{ item.get_subtotal }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="order-card-footer">
+        <div class="order-shipping-preview">
+          <span>📍</span>
+          <span>{{ order.shipping_city }}, {{ order.shipping_country }}</span>
+        </div>
+        <a href="{% url 'store:order_detail' order.pk %}" class="btn btn-outline btn-sm">View Details</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state empty-state-lg">
+    <div class="empty-icon">📋</div>
+    <h2>No orders yet</h2>
+    <p>You haven't placed any orders. Start shopping to see your orders here.</p>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Browse Products</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

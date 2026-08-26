@@ -1,0 +1,144 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Profile — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <div class="page-header">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle">Manage your account information</p>
+  </div>
+
+  <div class="profile-layout">
+
+    <!-- Profile form -->
+    <div class="profile-main-col">
+      <div class="profile-card">
+        <div class="profile-avatar-section">
+          <div class="profile-avatar" aria-label="Profile avatar">
+            {{ user.first_name|first|default:user.username|first|upper }}
+          </div>
+          <div class="profile-identity">
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <span class="profile-username">@{{ user.username }}</span>
+            <span class="profile-joined">Member since {{ user.date_joined|date:"F Y" }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="{% url 'store:profile' %}" class="profile-form" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+          <div class="form-errors" role="alert">
+            {% for error in form.non_field_errors %}
+            <p class="form-error-msg">{{ error }}</p>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <h3 class="form-section-title">Personal Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+              {{ form.first_name }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+              {{ form.last_name }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+            {{ form.email }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}" class="form-label">Phone</label>
+            {{ form.phone }}
+          </div>
+
+          <h3 class="form-section-title">Address</h3>
+
+          <div class="form-group">
+            <label for="{{ form.address.id_for_label }}" class="form-label">Street Address</label>
+            {{ form.address }}
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+              {{ form.city }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.state.id_for_label }}" class="form-label">State / Province</label>
+              {{ form.state }}
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="{{ form.postal_code.id_for_label }}" class="form-label">Postal Code</label>
+              {{ form.postal_code }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.country.id_for_label }}" class="form-label">Country</label>
+              {{ form.country }}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sidebar: recent orders + account actions -->
+    <aside class="profile-sidebar-col">
+
+      <div class="profile-sidebar-card">
+        <h3 class="profile-sidebar-title">Account</h3>
+        <dl class="account-info-list">
+          <dt>Username</dt><dd>{{ user.username }}</dd>
+          <dt>Email</dt><dd>{{ user.email|default:"Not set" }}</dd>
+          <dt>Member since</dt><dd>{{ user.date_joined|date:"M j, Y" }}</dd>
+        </dl>
+        <div class="profile-account-actions">
+          <form method="post" action="{% url 'store:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-full">Sign Out</button>
+          </form>
+        </div>
+      </div>
+
+      {% if recent_orders %}
+      <div class="profile-sidebar-card">
+        <h3 class="profile-sidebar-title">Recent Orders</h3>
+        <ul class="recent-orders-list">
+          {% for order in recent_orders %}
+          <li class="recent-order-item">
+            <a href="{% url 'store:order_detail' order.pk %}" class="recent-order-link">
+              <span class="recent-order-id">#{{ order.pk }}</span>
+              <span class="recent-order-date">{{ order.created_at|date:"M j" }}</span>
+              <span class="recent-order-total">${{ order.total_amount }}</span>
+              <span class="order-status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-full btn-sm mt-sm">View All Orders</a>
+      </div>
+      {% else %}
+      <div class="profile-sidebar-card">
+        <h3 class="profile-sidebar-title">Recent Orders</h3>
+        <p class="profile-no-orders">No orders yet.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-full btn-sm">Start Shopping</a>
+      </div>
+      {% endif %}
+
+    </aside>
+
+  </div>
+</div>
+{% endblock %}

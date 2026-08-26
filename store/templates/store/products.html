@@ -1,0 +1,161 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if current_category %}{{ current_category.name }} — {% endif %}Products — CodeAlpha Store
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <h1 class="page-title">
+      {% if current_category %}{{ current_category.name }}{% else %}All Products{% endif %}
+    </h1>
+    <p class="page-subtitle">
+      {% if search_query %}
+        Showing results for "<strong>{{ search_query }}</strong>"
+      {% elif current_category %}
+        Browse our {{ current_category.name }} collection
+      {% else %}
+        Browse our full collection of quality products
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="products-layout">
+
+    <!-- Sidebar filters -->
+    <aside class="filter-sidebar" id="filter-sidebar">
+      <div class="filter-header">
+        <h2 class="filter-title">Filter Products</h2>
+        <button class="filter-close" id="filter-close" aria-label="Close filters">&times;</button>
+      </div>
+
+      <form method="get" action="{% url 'store:product_list' %}" class="filter-form" id="filter-form">
+
+        <!-- Search -->
+        <div class="filter-group">
+          <label class="filter-label" for="id_q">Search</label>
+          {{ form.q }}
+        </div>
+
+        <!-- Categories -->
+        <div class="filter-group">
+          <h3 class="filter-label">Categories</h3>
+          <ul class="category-filter-list">
+            <li>
+              <a href="{% url 'store:product_list' %}"
+                 class="category-filter-link {% if not current_category %}active{% endif %}">
+                All Categories
+              </a>
+            </li>
+            {% for cat in categories %}
+            <li>
+              <a href="{% url 'store:products_by_category' cat.slug %}"
+                 class="category-filter-link {% if current_category.pk == cat.pk %}active{% endif %}">
+                {{ cat.name }}
+                <span class="cat-count">({{ cat.products.count }})</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Price range -->
+        <div class="filter-group">
+          <h3 class="filter-label">Price Range</h3>
+          <div class="price-range">
+            {{ form.min_price }}
+            <span class="price-separator">to</span>
+            {{ form.max_price }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Apply Filters</button>
+        <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-full mt-sm">Clear Filters</a>
+      </form>
+    </aside>
+
+    <!-- Product grid -->
+    <div class="products-main">
+
+      <!-- Toolbar -->
+      <div class="products-toolbar">
+        <span class="products-count">
+          {{ products.count }} product{{ products.count|pluralize }} found
+        </span>
+        <button class="btn btn-outline btn-sm filter-toggle-btn" id="filter-toggle" aria-controls="filter-sidebar">
+          ⚙ Filters
+        </button>
+      </div>
+
+      {% if products %}
+      <div class="product-grid" id="product-grid">
+        {% for product in products %}
+        <article class="product-card">
+          <a href="{{ product.get_absolute_url }}" class="product-card-image-link" tabindex="-1">
+            <div class="product-card-image">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+              {% else %}
+                <div class="product-image-placeholder" aria-label="No image">
+                  <span>📷</span>
+                </div>
+              {% endif %}
+            </div>
+          </a>
+
+          {% if product.category %}
+          <span class="product-badge">{{ product.category.name }}</span>
+          {% endif %}
+
+          <div class="product-card-body">
+            <h3 class="product-card-name">
+              <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+            </h3>
+            <p class="product-card-desc">{{ product.description|truncatewords:12 }}</p>
+            <div class="product-card-footer">
+              <span class="product-price">${{ product.price }}</span>
+              {% if product.is_in_stock %}
+                <span class="stock-badge in-stock">In Stock</span>
+              {% else %}
+                <span class="stock-badge out-of-stock">Out of Stock</span>
+              {% endif %}
+            </div>
+            <div class="product-card-actions">
+              <a href="{{ product.get_absolute_url }}" class="btn btn-outline btn-sm">View Details</a>
+              {% if product.is_in_stock %}
+              <form method="post" action="{% url 'store:cart_add' product.pk %}" class="add-to-cart-form">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+              </form>
+              {% else %}
+              <button class="btn btn-disabled btn-sm" disabled>Out of Stock</button>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No products found</h3>
+        {% if search_query %}
+          <p>No results for "<strong>{{ search_query }}</strong>". Try a different search term.</p>
+        {% else %}
+          <p>No products in this category yet. Check back soon!</p>
+        {% endif %}
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary mt-md">Browse All Products</a>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

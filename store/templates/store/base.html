@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{% block meta_description %}CodeAlpha E-commerce Store — quality products at great prices.{% endblock %}" />
+  <title>{% block title %}CodeAlpha Store{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'store/css/style.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <header class="site-header">
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+      <div class="nav-container">
+
+        <!-- Brand -->
+        <a href="{% url 'store:home' %}" class="nav-brand" aria-label="CodeAlpha Store home">
+          <span class="brand-icon">🛍</span>
+          <span class="brand-name">CodeAlpha<span class="brand-accent">Store</span></span>
+        </a>
+
+        <!-- Desktop nav links -->
+        <ul class="nav-links" id="nav-links">
+          <li><a href="{% url 'store:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{% url 'store:product_list' %}" class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">Products</a></li>
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'store:order_list' %}" class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}">My Orders</a></li>
+          <li class="nav-dropdown">
+            <button class="nav-link dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+              {{ user.first_name|default:user.username }}
+              <span class="dropdown-arrow">▾</span>
+            </button>
+            <ul class="dropdown-menu" role="menu">
+              <li><a href="{% url 'store:profile' %}" role="menuitem">My Profile</a></li>
+              <li><a href="{% url 'store:order_list' %}" role="menuitem">My Orders</a></li>
+              <li class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'store:logout' %}" class="logout-form">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-logout-btn" role="menuitem">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          {% else %}
+          <li><a href="{% url 'store:login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">Login</a></li>
+          <li><a href="{% url 'store:register' %}" class="nav-btn">Register</a></li>
+          {% endif %}
+        </ul>
+
+        <!-- Cart icon -->
+        <a href="{% url 'store:cart_detail' %}" class="cart-icon" aria-label="Shopping cart ({{ cart_item_count }} item{{ cart_item_count|pluralize }})">
+          <span class="cart-svg">🛒</span>
+          {% if cart_item_count > 0 %}
+          <span class="cart-badge" aria-live="polite">{{ cart_item_count }}</span>
+          {% endif %}
+        </a>
+
+        <!-- Mobile hamburger -->
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span><span></span>
+        </button>
+
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===== MESSAGES ===== -->
+  {% if messages %}
+  <div class="messages-container" role="alert" aria-live="polite">
+    {% for message in messages %}
+    <div class="message message-{{ message.tags }}" data-auto-dismiss>
+      <span class="message-text">{{ message }}</span>
+      <button class="message-close" aria-label="Dismiss notification">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-grid">
+
+        <div class="footer-col">
+          <h3 class="footer-brand">🛍 CodeAlpha<span>Store</span></h3>
+          <p class="footer-tagline">Quality products, great prices. Built for CodeAlpha Full Stack Internship — Task 1.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'store:home' %}">Home</a></li>
+            <li><a href="{% url 'store:product_list' %}">Products</a></li>
+            <li><a href="{% url 'store:cart_detail' %}">Cart</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Account</h4>
+          <ul class="footer-links">
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'store:profile' %}">My Profile</a></li>
+            <li><a href="{% url 'store:order_list' %}">My Orders</a></li>
+            {% else %}
+            <li><a href="{% url 'store:login' %}">Login</a></li>
+            <li><a href="{% url 'store:register' %}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Technologies</h4>
+          <ul class="footer-links">
+            <li>Python &amp; Django</li>
+            <li>HTML, CSS, JavaScript</li>
+            <li>SQLite Database</li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 CodeAlpha E-commerce Store. Developed for CodeAlpha Full Stack Development Internship.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'store/js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

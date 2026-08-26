@@ -1,0 +1,159 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — CodeAlpha Store{% endblock %}
+{% block meta_description %}{{ product.description|truncatewords:25 }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'store:product_list' %}">Products</a>
+    {% if product.category %}
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'store:products_by_category' product.category.slug %}">{{ product.category.name }}</a>
+    {% endif %}
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current" aria-current="page">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product detail layout -->
+  <div class="product-detail-grid">
+
+    <!-- Product image -->
+    <div class="product-detail-image-col">
+      <div class="product-detail-image">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" id="main-product-image" />
+        {% else %}
+          <div class="product-image-placeholder product-image-placeholder-lg" aria-label="No image available">
+            <span>📷</span>
+            <p>No image available</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Product info -->
+    <div class="product-detail-info-col">
+
+      {% if product.category %}
+      <a href="{% url 'store:products_by_category' product.category.slug %}" class="product-detail-category">
+        {{ product.category.name }}
+      </a>
+      {% endif %}
+
+      <h1 class="product-detail-name">{{ product.name }}</h1>
+
+      <div class="product-detail-price-row">
+        <span class="product-detail-price">${{ product.price }}</span>
+        {% if product.is_in_stock %}
+          <span class="stock-badge in-stock">✓ In Stock ({{ product.stock }} available)</span>
+        {% else %}
+          <span class="stock-badge out-of-stock">✕ Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <div class="product-detail-description">
+        <h2 class="detail-section-title">Description</h2>
+        <p>{{ product.description }}</p>
+      </div>
+
+      {% if product.is_in_stock %}
+      <!-- Add to cart form -->
+      <form method="post" action="{% url 'store:cart_add' product.pk %}" class="add-to-cart-form-detail" id="add-to-cart-form">
+        {% csrf_token %}
+        <div class="quantity-selector">
+          <label for="quantity" class="quantity-label">Quantity</label>
+          <div class="quantity-controls">
+            <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">−</button>
+            <input
+              type="number"
+              id="quantity"
+              name="quantity"
+              value="1"
+              min="1"
+              max="{{ product.stock }}"
+              class="qty-input"
+              aria-label="Product quantity"
+            />
+            <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+          <span class="qty-max-hint">Max: {{ product.stock }}</span>
+        </div>
+
+        <div class="add-to-cart-actions">
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="add-to-cart-btn">
+            🛒 Add to Cart
+          </button>
+        </div>
+      </form>
+      {% else %}
+      <div class="out-of-stock-notice">
+        <span class="stock-badge out-of-stock out-of-stock-lg">Out of Stock</span>
+        <p>This product is currently unavailable. Check back later.</p>
+      </div>
+      {% endif %}
+
+      <div class="product-meta">
+        <p><strong>Category:</strong>
+          {% if product.category %}
+            <a href="{% url 'store:products_by_category' product.category.slug %}">{{ product.category.name }}</a>
+          {% else %}
+            Uncategorised
+          {% endif %}
+        </p>
+        <p><strong>Added:</strong> {{ product.created_at|date:"F j, Y" }}</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Related products -->
+  {% if related_products %}
+  <section class="related-products">
+    <h2 class="section-title">Related Products</h2>
+    <div class="product-grid">
+      {% for rp in related_products %}
+      <article class="product-card">
+        <a href="{{ rp.get_absolute_url }}" class="product-card-image-link" tabindex="-1">
+          <div class="product-card-image">
+            {% if rp.image %}
+              <img src="{{ rp.image.url }}" alt="{{ rp.name }}" loading="lazy" />
+            {% else %}
+              <div class="product-image-placeholder"><span>📷</span></div>
+            {% endif %}
+          </div>
+        </a>
+        <div class="product-card-body">
+          <h3 class="product-card-name"><a href="{{ rp.get_absolute_url }}">{{ rp.name }}</a></h3>
+          <div class="product-card-footer">
+            <span class="product-price">${{ rp.price }}</span>
+            {% if rp.is_in_stock %}<span class="stock-badge in-stock">In Stock</span>
+            {% else %}<span class="stock-badge out-of-stock">Out of Stock</span>{% endif %}
+          </div>
+          <a href="{{ rp.get_absolute_url }}" class="btn btn-outline btn-sm btn-full">View Details</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Quantity controls are also handled in main.js,
+  // but set the max directly from Django context here.
+  document.addEventListener('DOMContentLoaded', function () {
+    var stockMax = {{ product.stock }};
+    var input = document.getElementById('quantity');
+    if (input) { input.setAttribute('max', stockMax); }
+  });
+</script>
+{% endblock %}

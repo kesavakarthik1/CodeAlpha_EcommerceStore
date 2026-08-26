@@ -1,0 +1,102 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.pk }} — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'store:home' %}">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'store:order_list' %}">My Orders</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current" aria-current="page">Order #{{ order.pk }}</span>
+  </nav>
+
+  <div class="page-header">
+    <h1 class="page-title">Order #{{ order.pk }}</h1>
+    <span class="order-status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+  </div>
+
+  <div class="order-detail-layout">
+
+    <!-- Items -->
+    <div class="order-detail-main">
+      <div class="order-detail-card">
+        <h2 class="order-detail-section-title">Items Ordered</h2>
+        <div class="order-items-table-wrap">
+          <table class="order-items-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+              <tr>
+                <td>
+                  {% if item.product %}
+                  <a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>
+                  {% else %}
+                  {{ item.product_name }} <em>(product removed)</em>
+                  {% endif %}
+                </td>
+                <td>${{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.get_subtotal }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="order-total-row">
+                <td colspan="3"><strong>Order Total</strong></td>
+                <td><strong>${{ order.total_amount }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: shipping + meta -->
+    <aside class="order-detail-sidebar">
+
+      <div class="order-detail-card">
+        <h2 class="order-detail-section-title">Order Info</h2>
+        <dl class="order-meta-list">
+          <dt>Order ID</dt><dd>#{{ order.pk }}</dd>
+          <dt>Status</dt>
+          <dd><span class="order-status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></dd>
+          <dt>Placed on</dt><dd>{{ order.created_at|date:"F j, Y, g:i a" }}</dd>
+          <dt>Last updated</dt><dd>{{ order.updated_at|date:"F j, Y, g:i a" }}</dd>
+          <dt>Total</dt><dd class="order-total">${{ order.total_amount }}</dd>
+        </dl>
+      </div>
+
+      <div class="order-detail-card">
+        <h2 class="order-detail-section-title">Shipping Address</h2>
+        <address class="shipping-address">
+          <strong>{{ order.shipping_full_name }}</strong><br />
+          {{ order.shipping_address }}<br />
+          {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}<br />
+          {{ order.shipping_country }}<br />
+          📞 {{ order.shipping_phone }}
+        </address>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <div class="order-detail-actions">
+    <a href="{% url 'store:order_list' %}" class="btn btn-outline">← Back to Orders</a>
+    <a href="{% url 'store:product_list' %}" class="btn btn-primary">Continue Shopping</a>
+  </div>
+
+</div>
+{% endblock %}

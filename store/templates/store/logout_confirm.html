@@ -1,0 +1,22 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Sign Out — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="auth-icon">👋</span>
+      <h1 class="auth-title">Sign Out</h1>
+      <p class="auth-subtitle">Are you sure you want to sign out?</p>
+    </div>
+    <form method="post" action="{% url 'store:logout' %}">
+      {% csrf_token %}
+      <div class="auth-confirm-actions">
+        <button type="submit" class="btn btn-danger btn-lg">Yes, Sign Out</button>
+        <a href="{% url 'store:home' %}" class="btn btn-outline btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

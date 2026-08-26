@@ -1,0 +1,18 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Server Error — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="error-page-container">
+  <div class="error-page-content">
+    <div class="error-code">500</div>
+    <h1 class="error-title">Something Went Wrong</h1>
+    <p class="error-message">
+      We encountered an unexpected error. Please try again later.
+    </p>
+    <div class="error-actions">
+      <a href="{% url 'store:home' %}" class="btn btn-primary btn-lg">Go to Homepage</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

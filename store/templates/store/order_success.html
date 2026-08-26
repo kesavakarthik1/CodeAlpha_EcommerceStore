@@ -1,0 +1,74 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed — CodeAlpha Store{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="success-container">
+
+    <div class="success-icon" aria-hidden="true">✅</div>
+    <h1 class="success-title">Order Placed Successfully!</h1>
+    <p class="success-subtitle">
+      Thank you, <strong>{{ order.shipping_full_name }}</strong>!
+      Your order has been received and is being processed.
+    </p>
+
+    <!-- Order details card -->
+    <div class="success-card">
+      <div class="success-card-header">
+        <h2>Order #{{ order.pk }}</h2>
+        <span class="order-status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+      </div>
+
+      <div class="success-card-meta">
+        <div class="meta-item">
+          <span class="meta-label">Order Date</span>
+          <span class="meta-value">{{ order.created_at|date:"F j, Y, g:i a" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Order Total</span>
+          <span class="meta-value order-total">${{ order.total_amount }}</span>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="order-items-section">
+        <h3 class="order-items-title">Items Ordered</h3>
+        <div class="order-items-list">
+          {% for item in order.items.all %}
+          <div class="order-item-row">
+            <span class="order-item-name">{{ item.product_name }}</span>
+            <span class="order-item-qty">× {{ item.quantity }}</span>
+            <span class="order-item-price">${{ item.price }} each</span>
+            <span class="order-item-subtotal">${{ item.get_subtotal }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="order-items-total">
+          <strong>Total: ${{ order.total_amount }}</strong>
+        </div>
+      </div>
+
+      <!-- Shipping -->
+      <div class="shipping-section">
+        <h3 class="shipping-title">Shipping To</h3>
+        <address class="shipping-address">
+          <strong>{{ order.shipping_full_name }}</strong><br />
+          {{ order.shipping_address }}<br />
+          {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}<br />
+          {{ order.shipping_country }}<br />
+          📞 {{ order.shipping_phone }}
+        </address>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="success-actions">
+      <a href="{% url 'store:order_list' %}" class="btn btn-outline">View All Orders</a>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary">Continue Shopping</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
